@@ -29,7 +29,7 @@ const tabs=[['students','학생별 활동'],['class','학급별 현황'],['progr
 function say(text,error=false){statusEl.textContent=text||'';statusEl.style.color=error?'#a33d32':'#146652'}
 let lastLoginTiming=null,lastListTiming=null;
 function reportLoginTiming(action,clientMs,server){const t={requestMs:Math.round(clientMs)};if(server&&typeof server==='object')for(const [k,v] of Object.entries(server))if(/^(read_[A-Za-z]+|lockWait|sessionWrite|sessionValidation|credentialCheck|credentialConsume|loginProcessing|dispatch|serverTotal)$/.test(k)&&Number.isFinite(v))t[k]=v;console.info('[활동내역 v54] '+action+' (ms)');console.table(t);return t;}
-async function api(action,values={}){const started=performance.now();const r=await fetch(ENDPOINT,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,token,...values})});if(!r.ok)throw Error('서버 응답 오류 ('+r.status+')');let j;try{j=await r.json()}catch(e){throw Error('서버가 JSON을 반환하지 않습니다. 배포 버전을 확인하세요.')}if(!j.success)throw Error(j.message||'서버 오류');if(action==='login')lastLoginTiming=reportLoginTiming(action,performance.now()-started,j.timing);if(action==='list')lastListTiming=reportLoginTiming(action,performance.now()-started,j.timing);return j.data}
+async function api(action,values={}){const started=performance.now();const controller=action==='list'?new AbortController():null;const timer=controller?setTimeout(()=>controller.abort(),25000):null;try{const r=await fetch(ENDPOINT,{signal:controller?.signal,method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,token,...values})});if(!r.ok)throw Error('서버 응답 오류 ('+r.status+')');let j;try{j=await r.json()}catch(e){throw Error('서버가 JSON을 반환하지 않습니다. 배포 버전을 확인하세요.')}if(!j.success){const err=Error(j.message||'서버 오류');err.sessionInvalid=/^(인증 필요|로그인이 만료되었습니다|공통 담임 코드로 다시 접속하세요)/.test(err.message);throw err;}if(action==='login')lastLoginTiming=reportLoginTiming(action,performance.now()-started,j.timing);if(action==='list')lastListTiming=reportLoginTiming(action,performance.now()-started,j.timing);return j.data}catch(e){if(controller?.signal.aborted)throw Error('자료 조회 시간이 초과되었습니다. 다시 시도해 주세요.');throw e;}finally{if(timer!==null)clearTimeout(timer);}}
 const field=(name,label,type='text',value='',required=true)=>`<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${required?'required':''}></label>`;
 const area=(name,label,value='')=>`<label>${label}<textarea name="${name}">${esc(value)}</textarea></label>`;
 const options=(rows,fn,current='')=>rows.map(r=>`<option value="${esc(r[0])}" ${r[0]===current?'selected':''}>${esc(fn(r))}</option>`).join('');
@@ -191,7 +191,17 @@ function openRelink(sid,from){
 app.addEventListener('click',e=>{const b=e.target.closest('[data-relink-student]');if(b&&!b.disabled){e.preventDefault();openRelink(b.dataset.relinkStudent,b.dataset.relinkFrom);}});
 
 app.addEventListener('click',e=>{if(e.target.closest('#participantTemplate')&&data?.role==='admin'&&!busy)saveExport(xlsxBlob([['학번','이름','참여 동기']],[16,18,60]),'프로그램_참여자_명단_양식.xlsx');});
-if(token)load().catch(e=>{clearPrivate();login();say(e.message,true)});else login();
+async function restoreSession(){
+ if(busy)return;busy=true;
+ say('');
+ app.innerHTML='<div class="login"><div class="card stack" role="status" aria-live="polite"><h2>활동 자료를 불러오는 중…</h2><p class="muted">기존 로그인 상태를 확인하고 있습니다.</p></div></div>';
+ try{await load();say('');}
+ catch(e){
+  if(e.sessionInvalid){clearPrivate();login();say(e.message,true);}
+  else{data=null;activityIndexSource=null;activityIndex=null;app.innerHTML='<div class="login"><div class="card stack"><h2>자료를 불러오지 못했습니다.</h2><p class="muted">로그인 상태는 유지됩니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.</p><p role="alert" style="color:#a33d32">'+esc(e.message)+'</p><button type="button" id="restoreRetry">다시 시도</button></div></div>';document.getElementById('restoreRetry').onclick=restoreSession;}
+ }finally{busy=false;}
+}
+if(token)restoreSession();else login();
 
 // v26: drag-and-drop reuses the existing file input and change handlers.
 function excelDrag(e){return Array.from(e.dataTransfer?.types||[]).includes('Files');}
