@@ -1,0 +1,1 @@
+{"name":"activity-v80-spa","private":true,"version":"0.80.1","type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"vite build","preview":"vite preview","test":"node --test"},"dependencies":{"react":"^19.0.0","react-dom":"^19.0.0"},"devDependencies":{"vite":"^6.0.0","wrangler":"^4.0.0"}}
