@@ -12,3 +12,7 @@ export const subjectName=value=>String(value??'').trim()||'미분류';
 export function subjectOptions(values){const order=['국어','수학','영어','사회','과학','정보','예술','체육','융합','기타','미분류'];const seen=new Set(values.map(subjectName));return ['전체 분야',...order.filter(x=>seen.delete(x)),...[...seen].sort((a,b)=>a.localeCompare(b,'ko'))];}
 export function matchActivity(a,subject,query){const q=String(query??'').trim().toLowerCase();return (subject==='전체 분야'||subjectName(a.subject)===subject)&&(!q||[a.name,a.subject,a.category].some(v=>String(v??'').toLowerCase().includes(q)));}
 export function programCatalog(d,role){return (d.programs||[]).filter(p=>p[0]&&p[1]&&(role!=='student'||!p[10]||p[10]==='공개')).map(p=>({id:p[0],name:p[1],category:p[11]||'미분류',subject:subjectName(p[12]),date:p[3]||'',intro:role==='teacher'?p[6]||'':'',count:role==='teacher'?d.programParticipantCounts?.[p[0]]:undefined}));}
+
+export function groupSubjects(list){return subjectOptions(list.map(a=>a.subject)).slice(1).map(name=>({name,items:list.filter(a=>subjectName(a.subject)===name).sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999'))||a.name.localeCompare(b.name,'ko'))}));}
+export function reviewState(a){return a.status==='제출'?['제출 완료','done']:a.status==='임시저장'?['작성 중','draft']:a.chosen?['작성 예정','planned']:['미작성','empty'];}
+export function classStarred(data){return (data.students||[]).map(s=>({student:s,career:data.careerFields?.[s[0]]||'',items:activities(data,s[0]).filter(a=>a.chosen)}));}
