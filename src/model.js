@@ -6,3 +6,9 @@ export function updateReflection(d,sid,pid,answers,submit){return {...d,reflecti
 export function reflectionPayload(pid,answers,submit){if(submit&&answers.slice(0,3).some(a=>!a.trim()))throw Error('필수 문항 3개를 모두 작성해 주세요.');if(answers.some(a=>a.length>45000))throw Error('문항별 45,000자 이하로 작성해 주세요.');return {program:pid,motive:answers[0],content:answers[1],learning:answers[2],follow:answers[3],submit};}
 export function csv(rows){return '\uFEFF'+rows.map(row=>row.map(v=>{let s=String(v??'');if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}).join(',')).join('\r\n');}
 export function exportRows(list,intro,draft){return list.map(a=>[a.name,a.category,a.subject,...(intro?[a.intro]:[]),...(a.status==='제출'||(draft&&a.status==='임시저장')?a.answers:['','','',''])]);}
+
+// v83: use the recorded program field; never infer a field from its title.
+export const subjectName=value=>String(value??'').trim()||'미분류';
+export function subjectOptions(values){const order=['국어','수학','영어','사회','과학','정보','예술','체육','융합','기타','미분류'];const seen=new Set(values.map(subjectName));return ['전체 분야',...order.filter(x=>seen.delete(x)),...[...seen].sort((a,b)=>a.localeCompare(b,'ko'))];}
+export function matchActivity(a,subject,query){const q=String(query??'').trim().toLowerCase();return (subject==='전체 분야'||subjectName(a.subject)===subject)&&(!q||[a.name,a.subject,a.category].some(v=>String(v??'').toLowerCase().includes(q)));}
+export function programCatalog(d,role){return (d.programs||[]).filter(p=>p[0]&&p[1]&&(role!=='student'||!p[10]||p[10]==='공개')).map(p=>({id:p[0],name:p[1],category:p[11]||'미분류',subject:subjectName(p[12]),date:p[3]||'',intro:role==='teacher'?p[6]||'':'',count:role==='teacher'?d.programParticipantCounts?.[p[0]]:undefined}));}
