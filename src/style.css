@@ -36,3 +36,9 @@ body{background:radial-gradient(ellipse at 85% 0%,#e2eee7 0,transparent 42%),#ee
 
 /* v87: quiet review status */
 .review-state.draft,.review-state.done{background:transparent;border:0;color:#53665e;padding:0 0 0 9px;border-left:1px solid #a8b8b0;border-radius:0;font-weight:600;font-size:12px}.review-state.done{color:#195d49}.roster-downloads>small:last-child{font-weight:400;font-size:11px;line-height:1.5}
+
+/* Compact, neutral inline activity metadata */
+.activity-title-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;min-width:0;margin-bottom:12px}.activity-title-line h3{margin:0;min-width:0;max-width:100%;overflow-wrap:anywhere}.activity-inline-meta{font-size:12px;font-weight:400;line-height:1.6;color:#69766f;overflow-wrap:anywhere}.activity-title-line .linked-tag{font-size:11px}.activity .grow{min-width:0}@media(max-width:480px){.activity-title-line{gap:3px 8px;margin-bottom:9px}.activity-inline-meta{font-size:11px}}
+
+/* Catalog metadata follows the same neutral inline layout as individual activities. */
+.catalog-card .activity-title-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:12px}.catalog-card .activity-inline-meta{color:#69766f;font-weight:400;font-size:12px;background:none;border:0;padding:0}@media(max-width:480px){.catalog-card .activity-inline-meta{font-size:11px}}
