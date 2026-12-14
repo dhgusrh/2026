@@ -29,3 +29,4 @@ Cloudflare Git 연동 설정:
 
 Node 문법 검사 및 `npm test` 6개 통과(가상 데이터 및 변환 로직). 이 실행 환경에서 npm registry DNS 조회 실패로 React/Vite 의존성 설치 및 실제 빌드, 브라우저 렌더링, 실제 API 통신을 검증하지 못했다. 배포하기 전 Cloudflare 빌드 로그를 확인해야 한다. 실제 속도 개선과 300명 동시 접속은 측정하지 않았다.
 v80 Cloudflare deployment
+v84 production deployment
