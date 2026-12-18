@@ -1,0 +1,7 @@
+/T/* https://student-activity-api.ohyun.workers.dev/#/teacher 302
+/S/* https://student-activity-api.ohyun.workers.dev/#/student 302
+/A/* https://student-activity-api.ohyun.workers.dev/#/admin 302
+/teacher.html https://student-activity-api.ohyun.workers.dev/#/teacher 302
+/student.html https://student-activity-api.ohyun.workers.dev/#/student 302
+/admin.html https://student-activity-api.ohyun.workers.dev/#/admin 302
+/* https://student-activity-api.ohyun.workers.dev/ 302
